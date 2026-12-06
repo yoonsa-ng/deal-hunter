@@ -24,10 +24,11 @@ Matching items are appended as JSON lines to `queue.jsonl` next to
 the script. Everything the poller has ever seen is remembered in
 `state.json`, so each item is queued at most once.
 
-**First run:** with no `state.json` present, the poller baselines —
-it records all current feed items as seen and queues nothing. Only
-items that appear *after* the first run can be queued. This avoids a
-flood of stale alerts on install.
+**First run:** each feed is baselined on its first successful fetch —
+its current items are recorded as seen and nothing is queued. Only
+items that appear *after* that can be queued. This avoids a flood of
+stale alerts on install, and it also covers a feed that was down at
+install or is added to `FEEDS` later.
 
 ## Output
 

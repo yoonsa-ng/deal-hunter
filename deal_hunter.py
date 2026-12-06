@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Deal hunter: polls glitch-deal feeds every ~3 minutes and queues
-candidate pricing errors for later verification. The first run marks
-all current items as seen (baseline) and queues nothing."""
+candidate pricing errors for later verification. Each feed's first
+successful fetch marks its current items as seen (baseline) and queues
+nothing."""
 import json
 import os
 import re
@@ -100,23 +101,34 @@ def classify(title):
 def load_state():
     try:
         with open(STATE) as f:
-            return json.load(f)
+            state = json.load(f)
     except Exception:
-        return None
+        return {"seen": [], "baselined": []}
+    if "baselined" not in state:
+        # State from an older version: every feed already ran under the
+        # global baseline, so treat the configured feeds as baselined.
+        state["baselined"] = [name for name, _ in FEEDS]
+    return state
 
 
-def save_state(seen):
+def save_state(seen, baselined):
     tmp = STATE + ".tmp"
     with open(tmp, "w") as f:
-        json.dump({"seen": seen[-3000:]}, f)
+        json.dump({"seen": seen[-3000:], "baselined": sorted(baselined)}, f)
     os.replace(tmp, STATE)
 
 
-def cycle(baseline):
+def cycle():
+    """Poll every feed once. A feed is baselined on its first successful
+    fetch: its current items are marked seen and nothing is queued, so a
+    feed that was down at install (or is newly added) never floods the
+    queue with its backlog when it comes up."""
     state = load_state()
-    seen = list(state["seen"]) if state else []
+    seen = list(state["seen"])
     seen_set = set(seen)
+    baselined = set(state["baselined"])
     new_seen = []
+    newly_baselined = []
     queued = 0
     for name, url in FEEDS:
         try:
@@ -125,6 +137,7 @@ def cycle(baseline):
         except Exception as e:
             log(f"feed {name} failed: {e}")
             continue
+        baseline = name not in baselined
         for iid, title, link in items:
             if iid in seen_set:
                 continue
@@ -145,21 +158,21 @@ def cycle(baseline):
                     f.write(json.dumps(rec) + "\n")
                 queued += 1
                 log(f"queued [{store}] {title[:90]}")
-    if new_seen:
-        save_state(seen + new_seen)
+        if baseline:
+            baselined.add(name)
+            newly_baselined.append(name)
+            log(f"feed {name}: baselined {len(items)} items, queued nothing")
+    if new_seen or newly_baselined:
+        save_state(seen + new_seen, baselined)
     return queued, len(new_seen)
 
 
 def main():
-    baseline = load_state() is None
-    if baseline:
-        log("no state file: baselining current feed items, queueing nothing")
     while True:
         try:
-            queued, fresh = cycle(baseline)
-            if not baseline and (queued or fresh):
+            queued, fresh = cycle()
+            if queued or fresh:
                 log(f"cycle done: {fresh} new items, {queued} queued")
-            baseline = False
         except Exception as e:
             log(f"cycle error: {e}")
         time.sleep(POLL_SECONDS)
