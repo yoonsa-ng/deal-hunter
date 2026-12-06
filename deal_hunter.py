@@ -31,12 +31,35 @@ FEEDS = [
      "https://slickdeals.net/newsearch.php?searchin=first&searcharea=deals&q=glitch&rss=1"),
 ]
 
+# Checked in order; the first match names the store. Retailers come
+# before brands that also sell direct, so "Samsung TV at Best Buy" is
+# tagged Best Buy. Apostrophes may be straight, curly or missing.
 STORE_PATTERNS = {
+    # Big-box / general
     "Walmart": re.compile(r"\bwalmart\b", re.I),
+    "Amazon": re.compile(r"\bamazon\b", re.I),
+    "Target": re.compile(r"\btarget\b", re.I),
+    "Costco": re.compile(r"\bcostco\b", re.I),
+    "Sam's Club": re.compile(r"\bsam['’]?s\s?club\b", re.I),
+    "Home Depot": re.compile(r"\bhome\s?depot\b", re.I),
+    "Lowe's": re.compile(r"\blowe['’]?s\b", re.I),
+    "Kohl's": re.compile(r"\bkohl['’]?s\b", re.I),
+    "Macy's": re.compile(r"\bmacy['’]?s\b", re.I),
+    # Electronics retailers
+    "Best Buy": re.compile(r"\bbest\s?buy\b", re.I),
+    "Newegg": re.compile(r"\bnewegg\b", re.I),
+    "B&H": re.compile(r"\bb\s?(?:&|&amp;)\s?h\b", re.I),
+    # Office / home
+    "Staples": re.compile(r"\bstaples\b", re.I),
+    "Office Depot": re.compile(r"\boffice\s?depot\b", re.I),
+    "Wayfair": re.compile(r"\bwayfair\b", re.I),
+    "Overstock": re.compile(r"\boverstock\b", re.I),
+    # Brands that sell direct
     "HP": re.compile(r"\bhp\b", re.I),
     "Dell": re.compile(r"\bdell\b", re.I),
-    "Best Buy": re.compile(r"\bbest\s?buy\b", re.I),
-    "Amazon": re.compile(r"\bamazon\b", re.I),
+    "Lenovo": re.compile(r"\blenovo\b", re.I),
+    "Samsung": re.compile(r"\bsamsung\b", re.I),
+    "Microsoft": re.compile(r"\bmicrosoft\b", re.I),
 }
 GLITCH_WORDS = re.compile(
     r"price\s+(error|mistake|glitch)|pricing\s+error|mispric|glitch", re.I)

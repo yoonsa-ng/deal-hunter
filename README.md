@@ -14,11 +14,22 @@ Every 3 minutes it fetches a set of RSS feeds (deal aggregators and
 deal-forum search feeds), parses the items, and keeps the ones whose
 titles look like a genuine pricing error at a tracked retailer:
 
-- the title names a tracked store (Walmart, HP, Dell, Best Buy,
-  Amazon by default), **and**
+- the title names a tracked store, **and**
 - it contains a glitch signal — phrases like "price error",
   "price mistake", "pricing error", "misprice", "glitch" — or a
   discount of 90% off or more.
+
+Tracked by default:
+
+- **Big-box / general:** Walmart, Amazon, Target, Costco, Sam's Club,
+  Home Depot, Lowe's, Kohl's, Macy's
+- **Electronics:** Best Buy, Newegg, B&H
+- **Office / home:** Staples, Office Depot, Wayfair, Overstock
+- **Brands selling direct:** HP, Dell, Lenovo, Samsung, Microsoft
+
+Because names are matched anywhere in the title, brand names also
+match that brand's products at other stores. Retailers are checked
+before brands, so "Samsung TV at Best Buy" is tagged Best Buy.
 
 Matching items are appended as JSON lines to `queue.jsonl` next to
 the script. Everything the poller has ever seen is remembered in
@@ -68,7 +79,8 @@ journalctl --user -u deal-hunter -f
 Everything is at the top of `deal_hunter.py`:
 
 - `FEEDS` — (name, URL) pairs to poll.
-- `STORE_PATTERNS` — retailer names to match, as regexes.
+- `STORE_PATTERNS` — store names to match, as regexes, checked in
+  order; the first match names the store.
 - `GLITCH_WORDS` / `BIG_OFF` — the glitch signals; `BIG_OFF` matches
   the "NN% off" figure and the threshold is 90.
 - `POLL_SECONDS` — poll interval (default 180). Be polite: these are
