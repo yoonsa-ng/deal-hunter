@@ -38,7 +38,6 @@ STORE_PATTERNS = {
     # Big-box / general
     "Walmart": re.compile(r"\bwalmart\b", re.I),
     "Amazon": re.compile(r"\bamazon\b", re.I),
-    "Target": re.compile(r"\btarget\b", re.I),
     "Costco": re.compile(r"\bcostco\b", re.I),
     "Sam's Club": re.compile(r"\bsam['’]?s\s?club\b", re.I),
     "Home Depot": re.compile(r"\bhome\s?depot\b", re.I),

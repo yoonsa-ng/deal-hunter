@@ -21,7 +21,7 @@ titles look like a genuine pricing error at a tracked retailer:
 
 Tracked by default:
 
-- **Big-box / general:** Walmart, Amazon, Target, Costco, Sam's Club,
+- **Big-box / general:** Walmart, Amazon, Costco, Sam's Club,
   Home Depot, Lowe's, Kohl's, Macy's
 - **Electronics:** Best Buy, Newegg, B&H
 - **Office / home:** Staples, Office Depot, Wayfair, Overstock
