@@ -1,0 +1,14 @@
+[Unit]
+Description=Deal hunter - pricing-error feed poller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/deal-hunter
+ExecStart=/usr/bin/python3 %h/deal-hunter/deal_hunter.py
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target
