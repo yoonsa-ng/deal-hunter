@@ -1,5 +1,7 @@
 # deal-hunter
 
+The best deals on the internet are mistakes — a $2,280 laptop listed at $86 — and they're fixed within the hour. I kept reading about them the next day, in past tense. So I built a poller that watches the deal feeds every few minutes and queues anything that smells like a genuine glitch for a human to verify. It never buys anything. It just makes sure I hear about it while the price is still wrong.
+
 A small, dependency-free poller that watches public deal feeds for
 **pricing errors** — the decimal slips and mispriced listings that
 retailers usually fix within the hour — and records candidates for
